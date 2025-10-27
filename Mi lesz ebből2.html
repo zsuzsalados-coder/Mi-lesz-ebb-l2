@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<title>Diákok kezelése</title>
+<style>
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 20px; background: #f4f4f9; }
+    h1 { color: #333; }
+    textarea { width: 100%; max-width: 600px; padding: 10px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc; resize: vertical; }
+    button { padding: 10px 15px; margin: 5px 5px 5px 0; border: none; border-radius: 5px; background: #4CAF50; color: white; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+    button:hover { background: #45a049; }
+    .result { margin-top: 20px; }
+    .group { background: #e0e7ff; padding: 10px; margin: 10px 0; border-radius: 8px; box-shadow: 1px 1px 5px rgba(0,0,0,0.1); }
+    .group h3 { margin-top: 0; }
+    .picked { background: #fffae6; padding: 20px; border: 2px solid #ffc107; border-radius: 10px; font-size: 24px; font-weight: bold; text-align: center; animation: highlight 1s ease-in-out; }
+    @keyframes highlight {
+        0% { transform: scale(1); background: #fff; }
+        50% { transform: scale(1.1); background: #fff3cd; }
+        100% { transform: scale(1); background: #fffae6; }
+    }
+</style>
+</head>
+<body>
+<h1>Diákok kezelése</h1>
+
+<label>Diákok (vesszővel elválasztva):</label><br>
+<textarea id="students" rows="5" placeholder="Pl.: Anna, Béla, Csaba"></textarea><br>
+
+<button onclick="shuffleStudents()">Random sorrend</button>
+<button onclick="groupStudents()">Csoportokba osztás</button>
+<button onclick="pickStudent()">Egy diák kisorsolása</button>
+
+<div class="result" id="result"></div>
+
+<script>
+function getStudentArray() {
+    const input = document.getElementById('students').value;
+    return input.split(',').map(s => s.trim()).filter(s => s !== '');
+}
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+// 1. Random sorrend
+function shuffleStudents() {
+    const students = getStudentArray();
+    if(students.length === 0) {
+        alert("Adj meg legalább egy diákot!");
+        return;
+    }
+    const shuffled = shuffleArray([...students]);
+    document.getElementById('result').innerHTML = "<div class='group'><h3>Random sorrend:</h3>" + shuffled.join('<br>') + "</div>";
+}
+
+// 2. Csoportokba osztás
+function groupStudents() {
+    const students = getStudentArray();
+    if(students.length === 0) {
+        alert("Adj meg legalább egy diákot!");
+        return;
+    }
+    const numGroups = prompt("Hány csoport legyen?");
+    if(!numGroups || isNaN(numGroups) || numGroups < 1) return;
+
+    const shuffled = shuffleArray([...students]);
+    const groups = Array.from({length: numGroups}, () => []);
+
+    shuffled.forEach((student, index) => {
+        groups[index % numGroups].push(student);
+    });
+
+    let output = "";
+    groups.forEach((group, i) => {
+        output += `<div class='group'><h3>Csoport ${i+1}:</h3>${group.join(', ')}</div>`;
+    });
+    document.getElementById('result').innerHTML = output;
+}
+
+// 3. Egy diák kisorsolása
+function pickStudent() {
+    const students = getStudentArray();
+    if(students.length === 0) {
+        alert("Adj meg legalább egy diákot!");
+        return;
+    }
+    const randomIndex = Math.floor(Math.random() * students.length);
+    document.getElementById('result').innerHTML = `<div class='picked'>Kisorsolt diák: ${students[randomIndex]}</div>`;
+}
+</script>
+</body>
+</html>
